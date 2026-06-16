@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPROUT@AMK — Business Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E2DDD6;
+    --border-strong: #C8C2B8;
+    --text-primary: #1A1814;
+    --text-secondary: #6B6560;
+    --text-muted: #9B948D;
+    --accent: #2D6A4F;
+    --accent-hover: #245840;
+    --accent-light: #E8F4EF;
+    --accent-text: #1B4332;
+    --tag-fnb: #FFF3E0;
+    --tag-fnb-text: #7C4A00;
+    --tag-fnb-bar: #E65100;
+    --tag-retail: #EDE7F6;
+    --tag-retail-text: #4A148C;
+    --tag-retail-bar: #6A1B9A;
+    --tag-services: #E3F2FD;
+    --tag-services-text: #0D47A1;
+    --tag-services-bar: #0D47A1;
+    --tag-new: #FCE4EC;
+    --tag-new-text: #880E4F;
+    --tag-existing: #F1F8E9;
+    --tag-existing-text: #33691E;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ─── SHARED HEADER ─── */
+  .site-header {
+    background: var(--accent);
+    padding: 24px 40px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .header-brand { display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+  }
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .header-title span { color: #95D5B2; }
+  .header-meta {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 3px;
+    font-weight: 400;
+  }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+  }
+  .hstat { text-align: center; }
+  .hstat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    display: block;
+    color: #95D5B2;
+    line-height: 1;
+  }
+  .hstat-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 3px;
+    display: block;
+  }
+  /* back button (detail view) */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.75);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .back-btn:hover { color: #fff; }
+
+  /* ─── DIRECTORY VIEW ─── */
+  #view-directory { display: block; }
+  #view-detail    { display: none; }
+
+  /* filter bar */
+  .filters-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    position: sticky;
+    top: 80px;
+    z-index: 90;
+  }
+  .filters-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .filter-divider { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+  .search-wrap {
+    flex: 1; min-width: 160px; max-width: 260px;
+    position: relative; margin-left: auto;
+  }
+  .search-wrap svg {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 6px 12px 6px 32px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    background: var(--bg);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  /* directory main */
+  .dir-main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 40px 60px;
+  }
+  .results-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* directory list */
+  .dir-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .dir-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.13s;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+  }
+  .dir-row:last-child { border-bottom: none; }
+  .dir-row:hover { background: var(--bg); }
+  .dir-row:hover .dir-arrow { opacity: 1; transform: translateX(0); }
+
+  .dir-type-bar {
+    width: 4px;
+    height: 36px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .dir-type-bar.fnb     { background: var(--tag-fnb-bar); }
+  .dir-type-bar.retail  { background: var(--tag-retail-bar); }
+  .dir-type-bar.services{ background: var(--tag-services-bar); }
+
+  .dir-name-wrap { min-width: 0; }
+  .dir-num {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .dir-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dir-tagline {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dir-tags { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+  .tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .tag-fnb      { background: var(--tag-fnb);      color: var(--tag-fnb-text); }
+  .tag-retail   { background: var(--tag-retail);   color: var(--tag-retail-text); }
+  .tag-services { background: var(--tag-services); color: var(--tag-services-text); }
+  .tag-new      { background: var(--tag-new);      color: var(--tag-new-text); }
+  .tag-existing { background: var(--tag-existing); color: var(--tag-existing-text); }
+
+  .dir-arrow {
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.13s, transform 0.13s;
+    flex-shrink: 0;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 64px 0;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .no-results p:first-child { font-size: 15px; font-weight: 500; margin-bottom: 6px; color: var(--text-secondary); }
+  .no-results p { font-size: 13px; }
+
+  /* ─── DETAIL VIEW ─── */
+  .detail-main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 40px 72px;
+  }
+
+  /* hero */
+  .detail-hero {
+    margin-bottom: 32px;
+  }
+  .detail-accent-strip {
+    height: 4px;
+    border-radius: 2px;
+    width: 48px;
+    margin-bottom: 18px;
+  }
+  .detail-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .detail-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .detail-owner {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .detail-tagline {
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.55;
+    border-left: 3px solid var(--accent-light);
+    padding-left: 14px;
+    margin-top: 6px;
+  }
+
+  /* detail sections */
+  .detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .detail-section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-section:last-child { border-bottom: none; }
+  .detail-section-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .detail-section-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.65;
+  }
+  .detail-section-value.revenue {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+  .channels { display: flex; gap: 6px; flex-wrap: wrap; }
+  .channel {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .detail-notes {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-top: 28px;
+    border-left: 3px solid var(--accent);
+  }
+  .detail-notes-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--accent-text);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+
+  /* nav between businesses */
+  .detail-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    gap: 12px;
+  }
+  .detail-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .detail-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .detail-nav-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+  .detail-nav-btn.next { margin-left: auto; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 700px) {
+    .site-header { padding: 18px 20px; }
+    .header-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .filters-bar { padding: 12px 16px; top: 72px; }
+    .dir-main { padding: 20px 16px 48px; }
+    .detail-main { padding: 24px 20px 56px; }
+    .dir-row { grid-template-columns: 4px 1fr auto; gap: 12px; padding: 14px 16px; }
+    .dir-arrow { display: none; }
+    .dir-tagline { display: none; }
+    .detail-name { font-size: 26px; }
+    .search-wrap { max-width: 100%; min-width: 0; }
+    .header-stats { gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     SHARED HEADER
+════════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand" onclick="showDirectory()">
+      <span class="header-eyebrow">Binomial Consulting · Internal Use</span>
+      <h1 class="header-title">Sprout<span>@</span>AMK</h1>
+      <p class="header-meta">HIT Programme Run 2 · 713A Ang Mo Kio Ave 6 · EnterpriseSG</p>
+    </div>
+    <div class="header-stats" id="header-stats-dir">
+      <div class="hstat"><span class="hstat-num" id="stat-total">12</span><span class="hstat-label">Businesses</span></div>
+      <div class="hstat"><span class="hstat-num" id="stat-fnb">—</span><span class="hstat-label">F&amp;B</span></div>
+      <div class="hstat"><span class="hstat-num" id="stat-retail">—</span><span class="hstat-label">Retail</span></div>
+      <div class="hstat"><span class="hstat-num" id="stat-services">—</span><span class="hstat-label">Services</span></div>
+    </div>
+    <div id="header-back" style="display:none">
+      <button class="back-btn" onclick="showDirectory()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        All businesses
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════
+     DIRECTORY VIEW
+════════════════════════════════════════════ -->
+<div id="view-directory">
+  <nav class="filters-bar">
+    <div class="filters-inner">
+      <span class="filter-label">Filter</span>
+      <button class="filter-btn active" onclick="setFilter('type','all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('type','F&B',this)">
+        <span class="filter-dot" style="background:#E65100"></span>F&amp;B
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Retail',this)">
+        <span class="filter-dot" style="background:#6A1B9A"></span>Retail
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Services',this)">
+        <span class="filter-dot" style="background:#0D47A1"></span>Services
+      </button>
+      <div class="filter-divider"></div>
+      <button class="filter-btn active" onclick="setFilter('stage','all',this)">All stages</button>
+      <button class="filter-btn" onclick="setFilter('stage','New',this)">New</button>
+      <button class="filter-btn" onclick="setFilter('stage','Existing',this)">Existing</button>
+      <div class="search-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input class="search-input" type="text" id="search" placeholder="Search businesses…" oninput="renderDirectory()">
+      </div>
+    </div>
+  </nav>
+
+  <main class="dir-main">
+    <p class="results-count" id="results-count"></p>
+    <div id="dir-list"></div>
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════
+     DETAIL VIEW
+════════════════════════════════════════════ -->
+<div id="view-detail">
+  <main class="detail-main" id="detail-content"></main>
+</div>
+
+<script>
+/* ── DATA ── */
+const businesses = [
+  {
+    id: 1,
+    name: "Borderlessbutter",
+    owner: "Arden Zhuo",
+    type: "F&B",
+    stage: "Existing",
+    tagline: "Artisanal flavoured compound butter.",
+    product: "Handcrafted small-batch artisanal flavoured compound butters (~20 flavours) including XO Mala, Chunky Miso Shiitake, Whipped Yuzu Pistachio.",
+    model: "DTC via pop-ups and Shopify e-commerce; experiential butter-crafting workshops; corporate gifting and event catering.",
+    revenue: "SGD $121,067 cumulative (2024–May 2026). FY2025: $68,778. Highest single month: $43,190 (Nov 2025).",
+    channels: ["Pop-ups", "Shopify", "Corporate gifting", "Workshops"],
+    target: "Home cooks, food lovers, corporates seeking premium gifting; health-conscious consumers seeking elevated everyday rituals.",
+    notes: "Founded Jan 2024 under AZDY PTE LTD (UEN: 202346043N). 4,719 IG followers. Featured in Tatler, Lianhe Zaobao, HerWorld, Vulcan Post, Kiss92, 8Days. Workshop clients include GovTech, Temasek, NUHS, Volvo, MOE, Halliburton. Plans a retail space combining tasting, gifting and workshops."
+  },
+  {
+    id: 2,
+    name: "Bijan Pte Ltd",
+    owner: "Not disclosed",
+    type: "F&B",
+    stage: "Existing",
+    tagline: "Fast-casual biryani and kebab wraps.",
+    product: "Fast-casual 'Build Your Biryani' (Chipotle-style assembly) and 'Build Your Kebab Wrap'; Ready-to-Eat proprietary spice pastes; weekly live cooking shows.",
+    model: "Kiosk-based fast-casual with off-site central kitchen prep. Revenue from dine-in, RTE retail pastes, and live cooking community events. Entry price point from $5.00.",
+    revenue: "Not disclosed. Existing outlets at Bedok Reservoir and Sims Drive.",
+    channels: ["Physical kiosk", "Central kitchen supply", "Live events"],
+    target: "HDB residents, heartlanders, budget-conscious families, daily commuters, diabetic and health-conscious diners.",
+    notes: "Operating since 2018. Hybrid BYO + RTE retail model. Assembly-line design requires only 1–2 on-site staff (30% labour reduction). Concept 3 includes weekly live biryani cooking shows outside Sprout kiosk for community placemaking."
+  },
+  {
+    id: 3,
+    name: "Deli.Casse",
+    owner: "Cassanra Tio",
+    type: "F&B",
+    stage: "Existing",
+    tagline: "Custom floral cakes and 3D jelly art.",
+    product: "3D Jelly Art Cakes, Korean Flower Cupcakes, Floral Pineapple Tarts, Custom Celebration Cakes, Seasonal Gift Collections, DIY Decoration Kits, Floral Cake Workshops.",
+    model: "Multi-stream: retail walk-in sales, custom celebration orders, floral cake workshops (weekends), pop-ups, online orders. Products priced $3 (individual cupcake) to $100 (8\" custom cake).",
+    revenue: "Not disclosed. Forecasted monthly running costs: ~$8,000 (opex + COGS).",
+    channels: ["Home-based", "Online", "Pop-ups", "Workshops"],
+    target: "Families with children, seniors (birthday discounts), gifting buyers, Instagram-savvy dessert lovers, corporate event organisers.",
+    notes: "Established 2023. Owner is an international award-winning baking instructor. Monthly themed cake launches (Sakura, Rose, Hydrangea…). Interactive ideas: parent/child cake classes, seniors' creative sessions, floral piping & mindfulness. Contact: +65 9066 0003 / @DELI.CASSE."
+  },
+  {
+    id: 4,
+    name: "Furrest",
+    owner: "Not disclosed",
+    type: "Retail",
+    stage: "New",
+    tagline: "Eco-friendly pet supplies and indoor plants.",
+    product: "Curated eco-friendly pet supplies (food, treats, accessories, supplements), exotic and foliage plants, terrariums; partner brand activations; terrarium and planting workshops; pet health screenings and animal therapy events.",
+    model: "Retail provisions + experiential pop-ups and workshops. Revenue from product sales, partner brand consignment, event fees. Partners include Ecopets, Furry Perks, Naturawr, Nibs Nibs, Silkfairy, Frontier Pets.",
+    revenue: "Not disclosed. New concept launching at Sprout@AMK.",
+    channels: ["Physical retail", "Online (website)", "Partner pop-ups", "Workshops"],
+    target: "HDB pet owners, eco-conscious consumers, plant hobbyists, families, community-minded residents seeking sustainable lifestyle options.",
+    notes: "Website: furrestsupply.com. IG: @furrestsupplyco. Phone: +65 8781 0699. Differentiates from traditional pet shops through curated eco-lifestyle positioning, longer dwell time via workshops/events, and community-building with 5+ established brand partners."
+  },
+  {
+    id: 5,
+    name: "Baby Angel's Homemade",
+    owner: "Not disclosed",
+    type: "Retail",
+    stage: "Existing",
+    tagline: "Nutritious broths, purees, and snacks for babies and toddlers.",
+    product: "5 product ranges: Crocodile Broth (collagen, lung health), SuperBroth (ABC/Sweet Corn), Superfood Purees (codfish, vegetable), Supersnacks (Unicorn Yogurt Melts), Superfood Powders (whitebait, mushroom, chicken).",
+    model: "Omnichannel: existing online-first (own platform + delivery) transitioning to physical testbed store. Store features: product tasting corner, nutrition consultation area, parenting workshops, membership rewards, click-and-collect, feedback station.",
+    revenue: "Not disclosed. Strong online sales with existing customer base.",
+    channels: ["Online store", "Social media", "Physical testbed (new)"],
+    target: "Young parents with babies/toddlers, first-time parents building brand trust, elderly buyers who struggle with online purchasing.",
+    notes: "Incorporated as Hi Baby Pte Ltd. Existing physical location serves as central kitchen in a remote area with limited foot traffic — hence HIT programme testbed. Aims to combine digital convenience with face-to-face engagement and direct product feedback."
+  },
+  {
+    id: 6,
+    name: "Honeymill 涵蜜乐",
+    owner: "Rachel Lee / Sophia Lim (founder)",
+    type: "F&B",
+    stage: "Existing",
+    tagline: "Freshly made honey drinks and Manuka honey retail.",
+    product: "Freshly made honey drinks (Manuka Series, Asian Mixes, Sparkling, Milk, HPC Series, Kids); retail Manuka honey pots; seasonal and corporate honey gift sets and candies. 'Honeymill 2.0' pivots to Honey × Asian Drinks using portable drink stirrers and live ingredient showcases.",
+    model: "Hybrid retail model: freshly made drinks (68% GM) + honey retail (65% GM) + gifting (70% GM). Blended GM: 68%. Online via IG (3,755 followers), TikTok live shows (2–3×/week), Shopee affiliate. HDB rent model breakeven: ~$13.6K/month (60 cups/day + 5 retail).",
+    revenue: "Not disclosed (Paragon store ran 2019–2025). Detailed P&L breakeven analysis provided.",
+    channels: ["Physical kiosk", "Instagram", "TikTok Live", "Shopee", "Corporate gifting"],
+    target: "Health-conscious Singaporeans, honey enthusiasts, corporate gift buyers, HDB heartland community, seniors, families.",
+    notes: "Founded 1997. Marina One outlet 2017–2019; Paragon 2019–2025. Innovated with robotic arm drink-maker (ABB). 'Honeymill 2.0' redesign addresses robot limitations: introduces portable stirrer, localised Asian herbal drinks (chrysanthemum, luo han guo, barley, sour plum), and ingredient display showcase."
+  },
+  {
+    id: 7,
+    name: "Kueh Ho Jiak",
+    owner: "Sandy Tan & Elizabeth Chan",
+    type: "F&B",
+    stage: "Existing",
+    tagline: "Traditional Nonya kuehs made fresh daily.",
+    product: "Traditional Nonya kuehs (ang ku kueh in 10+ flavours incl. durian, biscoff, sweet potato skin), ondeh ondeh, other traditional Nanyang delicacies; Nonya kueh-making workshops; corporate catering; live kueh stations at events; online delivery.",
+    model: "Multi-channel: physical kiosk/hawker, online delivery, workshop classes, catering, live event stations. Employment of single mothers and low-income families; training of children with learning disabilities.",
+    revenue: "Not disclosed. Established track record including UNESCO feature and multiple awards.",
+    channels: ["Physical hawker/kiosk", "Online delivery", "Catering", "Workshops", "Live stations"],
+    target: "Multi-generational Singaporeans, heritage food lovers, corporates seeking authentic catering, families for bonding workshops, grassroots organisations.",
+    notes: "Multi-generation family business — grandmother → Sandy Tan → Elizabeth Chan (3rd gen). Halal certified. Featured on Netflix (Food Tales: Crazy for Kuehs), Tatler 2025, A+ Plus Magazine 2025, The Peak. Awards: President's Award for Environment 2019, Enterprising Hawker Award 2022, Hawker Mentor Appreciation Award 2022. Collaborations with OCBC, Google. Strong female empowerment and social mission."
+  },
+  {
+    id: 8,
+    name: "Salty Buns",
+    owner: "Not disclosed",
+    type: "F&B",
+    stage: "New",
+    tagline: "Japanese shio pan in local flavours — Kaya, Black Sesame, Hae Bee Hiam.",
+    product: "Japanese Shio Pan (salt bread) infused with Singaporean flavours: Nanyang Kaya, Black Sesame Tang Yuan, Savory Hae Bee Hiam. Original Shio Pan at $3.50.",
+    model: "Starting with 450 buns/week (50/day weekdays, 100/day weekends). Growth path to 800 buns/week by month 6. Diversifying to retail subscriptions/pre-orders, wholesale to local cafes, and corporate heritage gifting boxes.",
+    revenue: "Projected launch monthly revenue: $6,300. Month 6 target: $11,200.",
+    channels: ["Physical kiosk", "Social media", "Subscriptions (planned)", "Wholesale (planned)"],
+    target: "Cross-generational heartlanders, younger consumers attracted by Japanese baking trends, older residents drawn to familiar local flavours, café partners.",
+    notes: "New business. 3 months of 'building in public' on social media: IG 670 followers, TikTok 860, YouTube 250 (@Sabnbuns). First pop-up sold 90 buns. Ingredient COGS ~15%. Strong digital community-building strategy underpins physical launch."
+  },
+  {
+    id: 9,
+    name: "Silver Smart Life Center",
+    owner: "Not disclosed",
+    type: "Services",
+    stage: "Existing",
+    tagline: "Smart mobility devices and TCM wellness services for seniors.",
+    product: "Senior wellness ecosystem: smart mobility devices (wheelchairs, walking sticks, rehab equipment); preventive health screenings; TCM and integrative wellness; in-far healing treatment; herbal foot spa; digital literacy & AI awareness training; caregiver training programmes; community activities.",
+    model: "Products + services + training + community engagement. Retail of smart elderly care devices and health nutrition/skincare products; paid services for wellness and therapy; training programmes for caregivers and seniors.",
+    revenue: "Not disclosed. Existing operations at 371 Beach Road #01-37.",
+    channels: ["Physical retail", "Online", "Community events", "Caregiver training"],
+    target: "Seniors aged 60+, caregivers of elderly, HDB residents seeking active ageing support, families planning eldercare, community organisations.",
+    notes: "Incorporated as Silver Smart Life Center Pte Ltd. Operating from Beach Road. 'Senior Gym Singapore' concept: wellness hub combining health screening, therapy, motivational talks (TCM/healthy eating), AI awareness, and charity work. Positions from disease care to whole-person human care — body, mind, spirit."
+  },
+  {
+    id: 10,
+    name: "Rilobox by Uncle Ringo",
+    owner: "Joyce Lee (joycelee@uncleringo.com)",
+    type: "Retail",
+    stage: "New",
+    tagline: "DIY carnival game kits delivered flat-packed to your door.",
+    product: "Flat-packed, self-assembly DIY carnival game kits shipped directly to customers. Games include toss rings and other classic carnival formats. Each box contains pre-cut lightweight components, simple instructions (15-min assembly), and optional prize packs and scorecards. Future pipeline: Themed Carnival, Picnic, Photo Booth, and Mystery editions.",
+    model: "Product sales (one-time and limited-use boxes) via e-commerce and a planned Rilobox Experiential Store — Singapore's first DIY party game retail concept. Revenue streams: box sales, in-store try-before-buy, weekly TikTok/Shopee live stream sales (next-day delivery), themed craft workshops (National Day, trending products, Christmas), and a customer vote mechanic for upcoming box themes.",
+    revenue: "Not disclosed. New product line under Uncle Ringo Trading Pte Ltd.",
+    channels: ["E-commerce", "TikTok Live", "Shopee Live", "Experiential store (planned)", "Pop-up events"],
+    target: "Parents hosting birthday parties, schools and PTAs, corporate HR/team event organisers, event planners for small-scale events, future subscription gift buyers.",
+    notes: "Spin-off from Uncle Ringo Trading Pte Ltd — an established Singapore carnival operator. Rilobox solves the inefficiency of traditional carnival game rental (high minimum orders, setup labour, long-distance logistics) by making carnival fun portable and self-serve. Plans to use existing Uncle Ringo carnivals as pop-up tryout venues. Customer co-creation mechanic: in-store voting stations let shoppers decide future box themes, driving community engagement and product-market fit validation."
+  },
+  {
+    id: 11,
+    name: "Westlake 西湖小吃",
+    owner: "Not disclosed",
+    type: "F&B",
+    stage: "Existing",
+    tagline: "Heritage Chinese Zi Cha — braised pork, Chee Cheong Fan, comfort dishes.",
+    product: "Easy-to-go Chinese Zi Cha dishes: signature Braised Pork with Pau, Hot and Sour Soup, Chee Cheong Fan, Braised Pork Glutinous Rice. Test-bedding automated stir-frying (fried rice and noodles) and frozen packaged Braised Pork for retail.",
+    model: "Dine-in and takeaway hawker model expanding to Sprout@AMK kiosk with seating area. Online delivery via Oddle (own e-shop), GrabFood and FoodPanda. Piloting automation (automatic stir fryers) and packaged retail (frozen Braised Pork) as new revenue streams.",
+    revenue: "Jurong Point kiosk: ~$150K–$200K annual revenue. Sprout@AMK projected: ~$300K annual revenue.",
+    channels: ["Physical kiosk", "Oddle (e-shop)", "GrabFood", "FoodPanda", "Instagram", "Facebook"],
+    target: "Older generation heartlanders and heritage food lovers; AMK/Serangoon residents (strong existing delivery demand); families seeking comfort food at accessible prices.",
+    notes: "52-year-old heritage brand with strong AMK/Serangoon delivery heatmap demand — making Sprout@AMK a strategic fit. Instagram: @westlakerestaurant. Facebook: westlake.eating.house. Existing Jurong Point kiosk is west-end with no dining area; Sprout@AMK provides central location and hawker seating. Technology test-bedding (auto stir fryers) and retail packaging (frozen Braised Pork) are key innovation priorities under the HIT programme."
+  },
+  {
+    id: 12,
+    name: "The Ubuntu Space",
+    owner: "Kian Beng & Si Yu (Co-founders)",
+    type: "Services",
+    stage: "Existing",
+    tagline: "Conversation card games and workshops for meaningful human connection.",
+    product: "Say Real! — consumer brand offering: (1) flagship conversation card deck for meaningful connection; (2) sensory keychains and everyday reaction merchandise; (3) 'Your Story Printed' pop-up keepsake experiences; (4) tailored micro-workshops (4–6 pax, weekday and weekend); (5) self-guided kiosk activities and community installations.",
+    model: "Hybrid B2C/B2B/B2G model. B2C: retail merchandise (Say Real! card decks, merchandise) and walk-in experience revenue 7 days/week. B2B/B2G: micro-workshops, corporate facilitation, 'Kopi & Chat' F&B collaborations, partnerships with NTUC Learning Hub, schools, NLB, MSF, HPB. Estimated additional monthly revenue from Sprout@AMK: ~$4,820 (conservative baseline).",
+    revenue: "Sprout@AMK projected: ~$4,820/month incremental (conservative baseline, excluding B2B/B2G upside).",
+    channels: ["Physical kiosk (Say Real! store)", "B2B workshops", "Pop-up activations", "Online (sayreal.co)", "Social media (@theubuntuspace)"],
+    target: "Heartland residents, families, couples and friends seeking meaningful social experiences; caregivers and weekday lunch/dinner crowd; weekend intergenerational groups; corporate and institutional partners.",
+    notes: "Social enterprise — raiSE Emerging Social Enterprise 2025; NVPC Company of Good 2025–2027. B2B clients include Ministry of Manpower, ST Engineering, Microsoft, EnterpriseSG, NLB, NTU, SMU, Ngee Ann Poly, SCDF, Youth Corps, NCSS. Core methodology: LEGO Serious Play, applied drama, gamified toolkits, facilitated dialogue. Sprout@AMK is the launchpad for Say Real! as a heartland consumer brand — transitioning from B2B-only to a phygital B2C ecosystem. Contact: connect@theubuntu.space / @theubuntuspace."
+  }
+];
+
+/* ── STATE ── */
+let activeType = 'all';
+let activeStage = 'all';
+let currentId = null;
+
+/* ── HELPERS ── */
+function typeClass(t) {
+  if (t === 'F&B') return 'fnb';
+  if (t === 'Retail') return 'retail';
+  return 'services';
+}
+function tagClass(t) {
+  if (t === 'F&B') return 'tag-fnb';
+  if (t === 'Retail') return 'tag-retail';
+  return 'tag-services';
+}
+function barColor(t) {
+  if (t === 'F&B') return '#E65100';
+  if (t === 'Retail') return '#6A1B9A';
+  return '#0D47A1';
+}
+
+/* ── FILTER ── */
+function setFilter(axis, value, btn) {
+  if (axis === 'type') {
+    activeType = value;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'type'")) b.classList.remove('active');
+    });
+  } else {
+    activeStage = value;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'stage'")) b.classList.remove('active');
+    });
+  }
+  btn.classList.add('active');
+  renderDirectory();
+}
+
+/* ── VIEWS ── */
+function showDirectory() {
+  document.getElementById('view-directory').style.display = 'block';
+  document.getElementById('view-detail').style.display = 'none';
+  document.getElementById('header-stats-dir').style.display = 'flex';
+  document.getElementById('header-back').style.display = 'none';
+  currentId = null;
+  renderDirectory();
+}
+
+function showDetail(id) {
+  const b = businesses.find(x => x.id === id);
+  if (!b) return;
+  currentId = id;
+
+  document.getElementById('view-directory').style.display = 'none';
+  document.getElementById('view-detail').style.display = 'block';
+  document.getElementById('header-stats-dir').style.display = 'none';
+  document.getElementById('header-back').style.display = 'block';
+
+  const idx = businesses.findIndex(x => x.id === id);
+  const prev = businesses[idx - 1];
+  const next = businesses[idx + 1];
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-accent-strip" style="background:${barColor(b.type)}"></div>
+      <div class="detail-num">#${String(b.id).padStart(2,'0')}</div>
+      <div class="detail-name">${b.name}</div>
+      <div class="detail-meta">
+        <div class="detail-owner">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          ${b.owner}
+        </div>
+        <span class="tag ${tagClass(b.type)}">${b.type}</span>
+        <span class="tag ${b.stage === 'New' ? 'tag-new' : 'tag-existing'}">${b.stage}</span>
+      </div>
+      <div class="detail-tagline">${b.tagline}</div>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-label">Product / Service</div>
+        <div class="detail-section-value">${b.product}</div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-label">Business Model</div>
+        <div class="detail-section-value">${b.model}</div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-label">Revenue</div>
+        <div class="detail-section-value revenue">${b.revenue}</div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-label">Sales Channels</div>
+        <div class="detail-section-value">
+          <div class="channels">${b.channels.map(c => `<span class="channel">${c}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-label">Target Customers</div>
+        <div class="detail-section-value">${b.target}</div>
+      </div>
+    </div>
+
+    <div class="detail-notes">
+      <div class="detail-notes-label">Binomial Notes</div>
+      ${b.notes}
+    </div>
+
+    <div class="detail-nav">
+      <button class="detail-nav-btn" onclick="showDetail(${prev ? prev.id : 0})" ${!prev ? 'disabled' : ''}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        ${prev ? prev.name : ''}
+      </button>
+      <button class="detail-nav-btn next" onclick="showDetail(${next ? next.id : 0})" ${!next ? 'disabled' : ''}>
+        ${next ? next.name : ''}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  `;
+  window.scrollTo(0, 0);
+}
+
+/* ── DIRECTORY RENDER ── */
+function renderDirectory() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const filtered = businesses.filter(b => {
+    if (activeType !== 'all' && b.type !== activeType) return false;
+    if (activeStage !== 'all' && b.stage !== activeStage) return false;
+    if (q) {
+      const hay = [b.name, b.owner, b.tagline, b.product, b.notes].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const fnbCount = businesses.filter(b => b.type === 'F&B').length;
+  const retailCount = businesses.filter(b => b.type === 'Retail').length;
+  const servCount = businesses.filter(b => b.type === 'Services').length;
+  document.getElementById('stat-total').textContent = businesses.length;
+  document.getElementById('stat-fnb').textContent = fnbCount;
+  document.getElementById('stat-retail').textContent = retailCount;
+  document.getElementById('stat-services').textContent = servCount;
+  document.getElementById('results-count').textContent =
+    filtered.length === businesses.length
+      ? `${businesses.length} businesses`
+      : `${filtered.length} of ${businesses.length} businesses`;
+
+  const list = document.getElementById('dir-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="no-results"><p>No businesses match</p><p>Try adjusting your filters or search term.</p></div>';
+    return;
+  }
+
+  list.innerHTML = `<div class="dir-list">${filtered.map(b => `
+    <div class="dir-row" onclick="showDetail(${b.id})">
+      <div class="dir-type-bar ${typeClass(b.type)}"></div>
+      <div class="dir-name-wrap">
+        <div class="dir-num">#${String(b.id).padStart(2,'0')}</div>
+        <div class="dir-name">${b.name}</div>
+        <div class="dir-tagline">${b.tagline}</div>
+      </div>
+      <div class="dir-tags">
+        <span class="tag ${tagClass(b.type)}">${b.type}</span>
+        <span class="tag ${b.stage === 'New' ? 'tag-new' : 'tag-existing'}">${b.stage}</span>
+      </div>
+      <div class="dir-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+/* ── INIT ── */
+renderDirectory();
+</script>
+</body>
+</html>
